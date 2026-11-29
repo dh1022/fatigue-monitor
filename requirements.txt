@@ -1,0 +1,9 @@
+bleak>=0.22
+mediapipe>=0.10.14
+opencv-python>=4.9
+numpy
+pandas
+scipy
+scikit-learn
+streamlit>=1.50
+plotly>=5.20
