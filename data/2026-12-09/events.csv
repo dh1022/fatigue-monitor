@@ -1,0 +1,5 @@
+t,event,score,detail,session_id
+1796814572,alert_silent,2.42,"ln_rmssd +4.0, blink_dur +2.6",20261209_1032_control
+1796822585,alert_silent,2.71,"blink_rate +3.2, ln_rmssd +2.2",20261209_1301_nback
+1796824386,alert_silent,3.67,"blink_rate +4.0, ln_rmssd +3.3",20261209_1301_nback
+1796830854,alert_silent,1.94,"blink_rate +2.7, ln_rmssd +1.2",20261209_1445_study

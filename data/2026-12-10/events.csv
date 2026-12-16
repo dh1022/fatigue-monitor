@@ -1,0 +1,5 @@
+t,event,score,detail,session_id
+1796919099,strap_warning,,25% of heartbeats are noise,20261210_1602_study
+1796920390,alert_silent,1.23,blink_rate +1.2,20261210_1602_study
+1796922402,alert_silent,3.58,blink_rate +3.6,20261210_1602_study
+1796922522,strap_warning,,20% of heartbeats are noise,20261210_1602_study

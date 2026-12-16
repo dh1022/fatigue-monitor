@@ -1,0 +1,6 @@
+t,kss,pvt_median_ms,pvt_mean_ms,pvt_lapses,pvt_false_starts,pvt_n,trigger,mental_fatigue,session_id
+1797071885,3,313,360,1,1,18,start,0,20261212_1032_control
+1797072926,3,319,331,1,0,18,scheduled,0,20261212_1032_control
+1797073962,4,304,320,0,1,17,scheduled,0,20261212_1032_control
+1797074995,4,307,302,0,3,17,scheduled,0,20261212_1032_control
+1797075443,4,294,293,0,1,18,end,0,20261212_1032_control
