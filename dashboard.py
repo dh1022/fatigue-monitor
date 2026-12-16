@@ -88,7 +88,10 @@ panels = [
     ("perclos", "PERCLOS (fraction eyes closed)", ".2f"),
 ]
 has_ci = not checkins.empty
-titles = [p[1] for p in panels] + (["Sleepiness check-ins (KSS 1-9)", "Reaction time (PVT median, ms)"] if has_ci else [])
+has_mf = has_ci and "mental_fatigue" in checkins and checkins.mental_fatigue.notna().any()
+ci_titles = ["Sleepiness check-ins (KSS 1-9)"] + (["Mental fatigue check-ins (0-10)"] if has_mf else []) \
+    + ["Reaction time (PVT median, ms)"]
+titles = [p[1] for p in panels] + (ci_titles if has_ci else [])
 n = len(titles)
 fig = make_subplots(rows=n, cols=1, shared_xaxes=True, vertical_spacing=0.035, subplot_titles=titles)
 
@@ -115,13 +118,19 @@ if has_ci:
     ct = local(checkins.t)
     fig.add_trace(go.Scatter(x=ct, y=checkins.kss, mode="markers+lines", line=dict(color=SERIES, width=1),
                              marker=dict(size=9, color=SERIES, line=dict(color="white", width=2)),
-                             name="KSS", hovertemplate="%{x|%H:%M}  KSS %{y}<extra></extra>"), row=n - 1, col=1)
+                             name="KSS", hovertemplate="%{x|%H:%M}  KSS %{y}<extra></extra>"),
+                  row=len(panels) + 1, col=1)
+    fig.update_yaxes(range=[0.5, 9.5], row=len(panels) + 1, col=1)
+    if has_mf:
+        fig.add_trace(go.Scatter(x=ct, y=checkins.mental_fatigue, mode="markers+lines", line=dict(color=SERIES, width=1),
+                                 marker=dict(size=9, color=SERIES, line=dict(color="white", width=2)), name="Mental fatigue",
+                                 hovertemplate="%{x|%H:%M}  mental fatigue %{y}/10<extra></extra>"), row=len(panels) + 2, col=1)
+        fig.update_yaxes(range=[-0.5, 10.5], row=len(panels) + 2, col=1)
     fig.add_trace(go.Scatter(x=ct, y=checkins.pvt_median_ms, mode="markers+lines", line=dict(color=SERIES, width=1),
                              marker=dict(size=9, color=SERIES, line=dict(color="white", width=2)),
                              name="PVT", customdata=checkins.pvt_lapses,
                              hovertemplate="%{x|%H:%M}  %{y:.0f} ms, %{customdata} lapses<extra></extra>"),
                   row=n, col=1)
-    fig.update_yaxes(range=[0.5, 9.5], row=n - 1, col=1)
 
 fig.update_layout(height=170 * n + 60, showlegend=False, hovermode="x", margin=dict(l=10, r=10, t=40, b=10),
                   plot_bgcolor="rgba(0,0,0,0)", paper_bgcolor="rgba(0,0,0,0)")

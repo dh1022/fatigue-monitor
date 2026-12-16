@@ -1,4 +1,5 @@
-"""Ground-truth check-in: Karolinska Sleepiness Scale + a short Psychomotor Vigilance Task.
+"""Ground-truth check-in: Karolinska Sleepiness Scale + mental-fatigue rating (0-10)
++ a short Psychomotor Vigilance Task.
 
 These are your labels: without them there's no way to show the fatigue score means anything.
   python checkin.py            # KSS + 2-min PVT
@@ -17,7 +18,22 @@ from csvlog import CsvLog
 KSS = ["1  Extremely alert", "2  Very alert", "3  Alert", "4  Rather alert", "5  Neither alert nor sleepy",
        "6  Some signs of sleepiness", "7  Sleepy, no effort to stay awake", "8  Sleepy, some effort to stay awake",
        "9  Very sleepy, fighting sleep"]
-HEADER = ["t", "kss", "pvt_median_ms", "pvt_mean_ms", "pvt_lapses", "pvt_false_starts", "pvt_n", "trigger"]
+HEADER = ["t", "kss", "pvt_median_ms", "pvt_mean_ms", "pvt_lapses", "pvt_false_starts", "pvt_n", "trigger",
+          "mental_fatigue"]
+
+
+def upgrade_header(path):
+    """Older checkins.csv files lack newer columns: rewrite them with the full header (old rows get blanks)."""
+    import csv
+    if not path.exists() or path.stat().st_size == 0:
+        return
+    with open(path, newline="", encoding="utf-8") as f:
+        rows = list(csv.reader(f))
+    if rows and rows[0] != HEADER and all(h in HEADER for h in rows[0]):
+        idx = [rows[0].index(h) if h in rows[0] else None for h in HEADER]
+        out = [HEADER] + [[r[i] if i is not None and i < len(r) else "" for i in idx] for r in rows[1:]]
+        with open(path, "w", newline="", encoding="utf-8") as f:
+            csv.writer(f).writerows(out)
 LAPSE_MS, TIMEOUT_MS = 500, 3000
 
 
@@ -29,6 +45,7 @@ class Checkin(tk.Tk):
         self.attributes("-topmost", True)
         self.geometry("520x420+80+80")
         self.kss = tk.IntVar(value=0)
+        self.mf = tk.IntVar(value=-1)
         self.rts, self.false_starts = [], 0
         self.state = "idle"
         self.frame = tk.Frame(self, padx=20, pady=16)
@@ -44,10 +61,28 @@ class Checkin(tk.Tk):
         tk.Label(self.frame, text="(over the last 5 minutes)", fg="#666").pack(anchor="w", pady=(0, 8))
         for i, txt in enumerate(KSS, 1):
             tk.Radiobutton(self.frame, text=txt, variable=self.kss, value=i, anchor="w").pack(fill="x")
-        tk.Button(self.frame, text="Next: reaction test", command=self.show_pvt_intro).pack(anchor="w", pady=12)
+        tk.Button(self.frame, text="Next", command=self.show_mental_fatigue).pack(anchor="w", pady=12)
+
+    def show_mental_fatigue(self):
+        if not self.kss.get():
+            return
+        self.clear()
+        tk.Label(self.frame, text="How mentally fatigued do you feel right now?",
+                 font=("Helvetica", 15, "bold"), wraplength=470, justify="left").pack(anchor="w")
+        tk.Label(self.frame, text="Mental tiredness from effort (not sleepiness).", fg="#666").pack(anchor="w", pady=(0, 12))
+        row = tk.Frame(self.frame)
+        row.pack(anchor="w")
+        for i in range(11):
+            tk.Radiobutton(row, text=str(i), variable=self.mf, value=i, indicatoron=False, width=3,
+                           pady=6).pack(side="left", padx=1)
+        anchors = tk.Frame(self.frame)
+        anchors.pack(fill="x", pady=(4, 0))
+        tk.Label(anchors, text="0  not at all", fg="#666").pack(side="left")
+        tk.Label(anchors, text="completely exhausted  10", fg="#666").pack(side="right")
+        tk.Button(self.frame, text="Next: reaction test", command=self.show_pvt_intro).pack(anchor="w", pady=16)
 
     def show_pvt_intro(self):
-        if not self.kss.get():
+        if self.mf.get() < 0:
             return
         self.clear()
         tk.Label(self.frame, text=f"Reaction test ({self.duration} s)", font=("Helvetica", 15, "bold")).pack(anchor="w")
@@ -107,9 +142,11 @@ class Checkin(tk.Tk):
     def finish(self):
         self.state = "done"
         rts = self.rts or [float("nan")]
-        log = CsvLog(config.day_dir() / "checkins.csv", HEADER)
+        path = config.day_dir() / "checkins.csv"
+        upgrade_header(path)
+        log = CsvLog(path, HEADER)
         log.write([f"{time.time():.0f}", self.kss.get(), f"{statistics.median(rts):.0f}", f"{statistics.mean(rts):.0f}",
-                   sum(r > LAPSE_MS for r in self.rts), self.false_starts, len(self.rts), self.trigger])
+                   sum(r > LAPSE_MS for r in self.rts), self.false_starts, len(self.rts), self.trigger, self.mf.get()])
         log.close()
         self.clear()
         tk.Label(self.frame, text="Done - thanks!", font=("Helvetica", 15, "bold")).pack(anchor="w")

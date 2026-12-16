@@ -41,15 +41,20 @@ def main():
             feats = window_features(d["ecg"], d["face"], c.t - 5)
             score, zs = fatigue_score(feats, baseline)
             rows.append({"day": day, "t": c.t, "kss": c.kss, "pvt_ms": c.pvt_median_ms,
+                         "mental_fatigue": c.get("mental_fatigue", float("nan")),
                          "lapses": c.pvt_lapses, "score": score, **{f"z_{k}": v for k, v in zs.items()}})
     df = pd.DataFrame(rows).dropna(subset=["score"])
     if len(df) < 5:
         raise SystemExit(f"Only {len(df)} usable check-ins - collect more first.")
     print(f"{len(df)} check-ins across {df.day.nunique()} day(s)\n")
 
-    for col in ["kss", "pvt_ms", "lapses"]:
-        r, p = spearmanr(df.score, df[col])
-        print(f"score vs {col:7s} rho={r:+.2f}  p={p:.3f}")
+    for col in ["kss", "mental_fatigue", "pvt_ms", "lapses"]:
+        sub = df[["score", col]].dropna()
+        if len(sub) < 5:
+            print(f"score vs {col:14s} (only {len(sub)} check-ins with this measure)")
+            continue
+        r, p = spearmanr(sub.score, sub[col])
+        print(f"score vs {col:14s} rho={r:+.2f}  p={p:.3f}  n={len(sub)}")
 
     y = (df.kss >= args.kss_cut).astype(int)
     result = {}

@@ -45,7 +45,7 @@ SCORE_THRESHOLD = 1.0         # weighted mean z above this = "fatigued"
 SUSTAIN_MIN = 5               # ...for this many minutes before a break pop-up
 BREAK_COOLDOWN_MIN = 30       # no repeat pop-up within this period
 SNOOZE_MIN = 10
-CHECKIN_EVERY_MIN = 30        # KSS + reaction-time check-in cadence (0 disables)
+CHECKIN_EVERY_MIN = 40        # KSS + reaction-time check-in cadence (0 disables)
 PVT_DURATION_S = 120
 
 

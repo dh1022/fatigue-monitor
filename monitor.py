@@ -33,6 +33,7 @@ def recent_popup_response(since: float):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--no-checkins", action="store_true")
+    ap.add_argument("--session-start", type=float, help="unix time run.py started (first check-in is timed from it)")
     args = ap.parse_args()
 
     baseline = load_baseline()
@@ -44,7 +45,11 @@ def main():
     history = deque(maxlen=max(1, config.SUSTAIN_MIN * 60 // config.STEP_S))
     last_popup = 0.0
     popup_proc = checkin_proc = None
-    next_checkin = time.time() + config.CHECKIN_EVERY_MIN * 60
+    # first check-in FIRST_CHECKIN_MIN after the session started (your "start" reference point),
+    # then every CHECKIN_EVERY_MIN
+    first_min = getattr(config, "FIRST_CHECKIN_MIN", 5)
+    next_checkin = (args.session_start or time.time()) + first_min * 60
+    checkin_trigger = "start"
     snooze_until = 0.0
     print(f"Monitoring. Pop-up when score > {thr:.2f} for {config.SUSTAIN_MIN} min. Ctrl-C to stop.")
 
@@ -79,7 +84,8 @@ def main():
 
             if (not args.no_checkins and config.CHECKIN_EVERY_MIN and now >= next_checkin
                     and (checkin_proc is None or checkin_proc.poll() is not None) and popup_proc is None):
-                checkin_proc = spawn("checkin.py", "--trigger", "scheduled")
+                checkin_proc = spawn("checkin.py", "--trigger", checkin_trigger)
+                checkin_trigger = "scheduled"
                 next_checkin = now + config.CHECKIN_EVERY_MIN * 60
 
             time.sleep(config.STEP_S)
