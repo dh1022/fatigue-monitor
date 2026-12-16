@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fatigue monitor</title>
+<style>
+  :root { --ink:#1d2433; --muted:#6b7280; --line:#e5e7eb; --blue:#1f5fa8; --bg:#fafafa; }
+  body { font-family: system-ui, -apple-system, Segoe UI, sans-serif; color: var(--ink); background: var(--bg); margin: 0; }
+  header { padding: 16px 20px 8px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  h1 { font-size: 20px; margin: 0 12px 0 0; }
+  select { font-size: 14px; padding: 4px 6px; }
+  #status { color: var(--muted); font-size: 13px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; padding: 8px 20px 20px; }
+  .card { background: white; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+  .card h2 { font-size: 14px; font-weight: 600; margin: 0 0 4px; }
+  .card .now { font-size: 22px; font-weight: 600; }
+  .card .unit { color: var(--muted); font-size: 12px; }
+  canvas { width: 100%; height: 120px; display: block; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  td, th { border-bottom: 1px solid var(--line); padding: 3px 4px; text-align: left; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Fatigue monitor</h1>
+  <select id="session"></select>
+  <span id="status">loading...</span>
+</header>
+<div class="grid" id="grid"></div>
+<script>
+const KEY = new URLSearchParams(location.search).get("key") || "";
+const SERIES = [
+  ["score", "Fatigue score (z vs session start)", v => v, ""],
+  ["ln_rmssd", "HRV (RMSSD)", v => Math.exp(v), "ms"],
+  ["hr", "Heart rate", v => v, "bpm"],
+  ["resp_rate", "Breathing rate", v => v, "breaths/min"],
+  ["blink_rate", "Blink rate", v => v, "per min"],
+  ["blink_dur", "Blink duration", v => v * 1000, "ms"],
+  ["perclos80", "PERCLOS (eyes >80% closed)", v => v * 100, "%"],
+];
+async function api(path) {
+  const r = await fetch(path, { headers: { "X-API-Key": KEY } });
+  if (!r.ok) throw new Error(r.status === 401 ? "wrong or missing API key (add ?key=... to the address)" : r.status);
+  return r.json();
+}
+function draw(canvas, xs, ys) {
+  const dpr = window.devicePixelRatio || 1, w = canvas.clientWidth, h = canvas.clientHeight;
+  canvas.width = w * dpr; canvas.height = h * dpr;
+  const c = canvas.getContext("2d"); c.scale(dpr, dpr); c.clearRect(0, 0, w, h);
+  const pts = xs.map((x, i) => [x, ys[i]]).filter(p => Number.isFinite(p[1]));
+  if (pts.length < 2) { c.fillStyle = "#9ca3af"; c.font = "12px sans-serif"; c.fillText("no data yet", 8, h / 2); return; }
+  const x0 = pts[0][0], x1 = pts[pts.length - 1][0];
+  let y0 = Math.min(...pts.map(p => p[1])), y1 = Math.max(...pts.map(p => p[1]));
+  if (y1 - y0 < 1e-9) { y0 -= 1; y1 += 1; }
+  const pad = 22, X = x => pad + (x - x0) / (x1 - x0 || 1) * (w - pad - 6), Y = y => h - 16 - (y - y0) / (y1 - y0) * (h - 26);
+  c.strokeStyle = "#e5e7eb"; c.beginPath(); c.moveTo(pad, h - 16); c.lineTo(w, h - 16); c.stroke();
+  c.fillStyle = "#6b7280"; c.font = "10px sans-serif";
+  c.fillText(y1.toPrecision(3), 0, 10); c.fillText(y0.toPrecision(3), 0, h - 18);
+  c.fillText("0", pad, h - 3); c.fillText(((x1 - x0) / 60).toFixed(0) + " min", w - 40, h - 3);
+  c.strokeStyle = "#1f5fa8"; c.lineWidth = 2; c.beginPath();
+  pts.forEach((p, i) => i ? c.lineTo(X(p[0]), Y(p[1])) : c.moveTo(X(p[0]), Y(p[1]))); c.stroke();
+}
+function card(id, title) {
+  let el = document.getElementById(id);
+  if (!el) {
+    el = document.createElement("div"); el.className = "card"; el.id = id;
+    el.innerHTML = `<h2>${title}</h2><div><span class="now"></span> <span class="unit"></span></div><canvas></canvas>`;
+    document.getElementById("grid").appendChild(el);
+  }
+  return el;
+}
+async function loadSessions() {
+  const s = await api("/api/sessions"), sel = document.getElementById("session"), cur = sel.value;
+  sel.innerHTML = s.map(x => `<option value="${x.session_id}">${x.session_id}</option>`).join("");
+  if (cur && s.some(x => x.session_id === cur)) sel.value = cur;
+}
+async function refresh() {
+  try {
+    await loadSessions();
+    const sid = document.getElementById("session").value;
+    if (!sid) { document.getElementById("status").textContent = "no sessions yet"; return; }
+    const f = (await api(`/api/features?session=${encodeURIComponent(sid)}`)).filter(r => r.phase !== "warmup");
+    const t0 = f.length ? f[0].t : 0;
+    for (const [k, title, tf, unit] of SERIES) {
+      const el = card("c_" + k, title), ys = f.map(r => (r[k] === null || r[k] === undefined) ? NaN : tf(+r[k]));
+      draw(el.querySelector("canvas"), f.map(r => r.t - t0), ys);
+      const last = ys.filter(Number.isFinite).pop();
+      el.querySelector(".now").textContent = last === undefined ? "–" : last.toFixed(k === "score" ? 2 : 1);
+      el.querySelector(".unit").textContent = unit;
+    }
+    const nb = await api(`/api/nback?session=${encodeURIComponent(sid)}`);
+    const nel = card("c_nback", "n-back accuracy per block");
+    draw(nel.querySelector("canvas"), nb.map(r => r.t - t0), nb.map(r => 100 * r.accuracy));
+    nel.querySelector(".now").textContent = nb.length ? (100 * nb[nb.length - 1].accuracy).toFixed(0) : "–";
+    nel.querySelector(".unit").textContent = "%";
+    const ci = await api(`/api/checkins?session=${encodeURIComponent(sid)}`);
+    let cel = document.getElementById("c_ci");
+    if (!cel) { cel = document.createElement("div"); cel.className = "card"; cel.id = "c_ci"; document.getElementById("grid").appendChild(cel); }
+    cel.innerHTML = "<h2>Check-ins</h2><table><tr><th>time</th><th>sleepiness</th><th>mental fatigue</th><th>reaction ms</th></tr>" +
+      ci.map(r => `<tr><td>${new Date(r.t * 1000).toLocaleTimeString().slice(0, 5)}</td><td>${r.kss}</td><td>${r.mental_fatigue}</td><td>${r.pvt_median_ms}</td></tr>`).join("") + "</table>";
+    const st = await api("/api/stats"), fl = st.by_kind.find(x => x.kind === "features");
+    document.getElementById("status").textContent =
+      `updated ${new Date().toLocaleTimeString()} · ${f.length} windows · delivery latency ${fl ? fl.mean_latency_ms.toFixed(0) : "–"} ms`;
+  } catch (e) { document.getElementById("status").textContent = "error: " + e.message; }
+}
+document.getElementById("session").addEventListener("change", refresh);
+refresh(); setInterval(refresh, 30000);
+</script>
+</body>
+</html>

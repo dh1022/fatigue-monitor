@@ -1,0 +1,12 @@
+bleak>=0.22
+mediapipe>=0.10.14
+opencv-python>=4.9
+numpy
+pandas
+scipy
+scikit-learn
+paho-mqtt>=2.0
+amqtt>=0.11
+fastapi
+uvicorn
+psutil
