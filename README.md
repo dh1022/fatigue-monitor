@@ -50,3 +50,5 @@ Raw ECG (`ecg_raw.csv`) and acceleration (`acc.csv`) files are too large for thi
 
 ## AI use
 Parts of this code were generated with Claude (Anthropic) from my specifications and tested by me on my own hardware. See the AI declaration in the report.
+
+The Read Me doc was help created by Claude
