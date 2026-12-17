@@ -1,0 +1,5 @@
+t,event,score,detail
+1795771867,alert,1.62,"blink_rate +4.0σ, hr +2.2σ"
+1795771872,popup_dismiss,1.62,4s to respond
+1795774539,alert,1.38,"hr +4.0σ, ln_rmssd +0.1σ"
+1795774590,popup_dismiss,1.38,51s to respond

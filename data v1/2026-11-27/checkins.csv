@@ -1,0 +1,5 @@
+t,kss,pvt_median_ms,pvt_mean_ms,pvt_lapses,pvt_false_starts,pvt_n,trigger
+1795770777,3,281,291,0,0,17,manual
+1795773496,4,307,326,1,0,17,scheduled
+1795775904,3,284,291,0,0,17,scheduled
+1795778304,3,303,316,0,0,15,scheduled

@@ -1,0 +1,9 @@
+t,event,score,detail
+1795686039,alert,2.21,"blink_rate +3.9σ, perclos +3.0σ"
+1795686043,popup_dismiss,2.21,4s to respond
+1795689282,alert,1.85,"hr +4.0σ, blink_rate +4.0σ"
+1795689285,popup_dismiss,1.85,3s to respond
+1795722364,alert,1.59,"perclos +4.0σ, blink_rate +3.7σ"
+1795722369,popup_dismiss,1.59,5s to respond
+1795725366,alert,2.10,"blink_rate +4.0σ, perclos +4.0σ"
+1795725388,popup_break,2.10,21s to respond

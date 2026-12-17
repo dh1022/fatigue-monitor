@@ -1,0 +1,3 @@
+t,event,score,detail
+1795623454,alert,1.39,"blink_rate +4.0σ, perclos +4.0σ"
+1795623487,popup_dismiss,1.39,33s to respond

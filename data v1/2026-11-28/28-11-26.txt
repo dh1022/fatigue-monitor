@@ -1,0 +1,24 @@
+28-11-26
+
+Mood: Tired
+Sleep: slept ~6-7hrs the night before
+Stimulants: No caffeine, no alcohol
+Additional notes: Slept late ~1:30am. Felt tired in the late hours of the day. 
+
+From 1:45-2:30pm, I did a dual n-back test. Here were the results:
+
+Forgot to do checkin.py test 5 mins in
+Round 1 (n=1): 100% accuracy ; 1m 3s
+Round 2 (n=2): 75% accuracy ; 1m 12s
+Round 3 (n=2): 75% accuracy
+Round 4 (n=2): 83% accuracy
+Round 5 (n=3): 29% accuracy
+Round 6 (n=3): 57%
+Round 7 (n=3): 29% accuracy
+Forgot to record the rest, but it was definitely mentally taxxing. I progressively got worse.
+Was demoted to N=2 then N=1 towards the end and then back up to N=2 before time was up.
+Had to take a 1 minute break between higher N rounds (2-3)
+Did this for about 45 minutes
+
+
+From 8:30-9:30pm, I did an evening work session where I read papers and wrote the intro to my NDE paper.

@@ -1,0 +1,5 @@
+t,event,score,detail
+1795968501,alert,1.20,"yawn_rate +4.0σ, perclos +2.3σ"
+1795968509,popup_break,1.20,8s to respond
+1795980023,alert,1.69,"yawn_rate +4.0σ, hr +2.4σ"
+1795980034,popup_break,1.69,11s to respond

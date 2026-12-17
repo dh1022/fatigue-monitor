@@ -1,0 +1,27 @@
+n-back test 30/11/2026
+1minute cool down between each round for n=3.
+test done for 1hr
+Forgot to change CHECKIN_EVERY_MIN = 40 to 30
+
+Round 1; n=1; 100% accuracy; 1m 3s
+Round 2; n=2; 100% accuracy; 1m 12s
+PVT check in + 2min break
+Round 3; n=3; 64% accuracy; 1m 12s
+Round 4; n=3; 21% accuracy; 1m 27s
+Round 5; n=3; 7%; 1m 27 s
+R6; n=3; 50%
+PVT check in
+R7; n=3; 57%
+R8; n-3; 18%
+R9; n=3; 50%
+R10; n=3; 50%
+R11; n=3; 50%
+R12; n=3; 43%
+R13; n=3; 36%
+R14; n=3; 29%; 
+R15; n=2; 75%
+R16; n=2; 92%
+R17; n=3, 50%
+R18; n=3; 21%
+
+Total time on task was 24m 57s, this excluded wait times and check ins

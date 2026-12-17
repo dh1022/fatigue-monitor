@@ -1,0 +1,7 @@
+t,event,score,detail
+1795533135,alert,1.71,"blink_rate +3.4σ, head_pitch +2.6σ"
+1795533157,popup_break,1.71,22s to respond
+1795535777,alert,1.25,"perclos +4.0σ, blink_rate +2.4σ"
+1795535783,popup_dismiss,1.25,5s to respond
+1795540074,alert,1.08,"blink_rate +4.0σ, head_pitch +4.0σ"
+1795540078,popup_dismiss,1.08,3s to respond
